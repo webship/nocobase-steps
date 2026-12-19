@@ -192,6 +192,8 @@ async function accountMenu(world) {
   if (!page.url().includes('/admin')) await h.goAdmin(world);
   await h.layoutReady(page);
   const menu = page.locator('.ant-dropdown:visible').filter({ has: page.getByRole('menuitem', { name: 'Sign out' }) }).last();
+  // A menu that is closing still shows for a moment: wait until it has gone, then open it again.
+  await h.until(async () => !(await page.locator('.ant-dropdown[class*="-leave"]').count()), 2000);
   if (!(await menu.isVisible().catch(() => false))) {
     await page.getByRole('img', { name: 'user', exact: true }).first().click();
   }
@@ -302,12 +304,20 @@ When(/^(I |we )*switch to the role "([^"]*)"$/, async function (pronounCase, rol
   await h.layoutReady(page);
 });
 
+/** Close the open menus and lists, and wait until they have gone. */
+async function closeMenus(page) {
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  await page.mouse.move(5, 600);
+  await h.until(async () => !(await page.locator('.ant-dropdown:visible, .ant-select-dropdown:visible').count()), 3000);
+}
+
 /** Open the account's menu and its "Switch role" list; returns the roles it offers (their titles). */
 async function roleOptions(world) {
   const page = world.page;
   const menu = await accountMenu(world);
   const item = menu.getByRole('menuitem', { name: /Switch role/ });
-  if (!(await item.isVisible().catch(() => false))) return [];
+  if (!(await h.until(() => item.isVisible(), 3000))) return [];
   await item.locator('.ant-select-selector').click();
   const list = page.locator('.ant-select-dropdown:visible').last();
   await h.until(() => list.isVisible(), h.WAIT.element);
@@ -329,8 +339,7 @@ async function roleOptions(world) {
 Then(/^(I |we )*should be able to switch to the roles "([^"]*)"$/, async function (pronounCase, list) {
   const wanted = list.split(',').map(h.fold).filter(Boolean);
   const options = await roleOptions(this);
-  await this.page.keyboard.press('Escape');
-  await this.page.keyboard.press('Escape');
+  await closeMenus(this.page);
   const missing = wanted.filter((w) => !options.some((o) => h.same(o, w)));
   if (missing.length) throw h.failure(this.page, `The account may not switch to the roles ${h.quoted(missing)}; its menu offers ${h.quoted(options)}.`, { hint: 'An account with one role has no "Switch role" in its menu; its roles are set in Users & Permissions.' });
 });
@@ -349,8 +358,7 @@ Then(/^(I |we )*should be able to switch to the roles "([^"]*)"$/, async functio
  */
 Then(/^(I |we )*should not be able to switch roles$/, async function (pronounCase) {
   const options = await roleOptions(this);
-  await this.page.keyboard.press('Escape');
-  await this.page.keyboard.press('Escape');
+  await closeMenus(this.page);
   if (options.length) throw h.failure(this.page, `The account's menu offers "Switch role", to ${h.quoted(options)}.`, { hint: 'An account with more than one role may switch between them.' });
 });
 
