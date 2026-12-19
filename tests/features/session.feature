@@ -47,3 +47,13 @@ Feature: Signing in and out
     Given I am a logged in user with the "manager" user
     Then my profile should show "manager" as the "Username"
     And my profile should show "manager@example.com" as the "Email"
+
+  Scenario: The page follows the account when another one logs in
+    Given I am a logged in user with the "manager" user
+    When I go to the page "Orders"
+    Then I should see the settings menu
+    Given I am a logged in user with the "member" user
+    Then I should not see the settings menu
+    And I should not see the button "Add new"
+    Given I am a logged in user with the "manager" user
+    Then I should see the settings menu
