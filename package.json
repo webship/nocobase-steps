@@ -1,6 +1,6 @@
 {
   "name": "@webship-js/nocobase-steps",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Cucumber step definitions for low-code app builders of the open-source NocoBase kind, a pack for webship-js (Playwright and Cucumber): signing in and its refusals, the sign-up form's and the password change's refusals, switching roles, the menu of pages, a page's table of records (rows, columns, filter, buttons), adding, viewing, editing and deleting records in popups with their forms, fields, errors and messages, and the settings (collections and fields, users and roles, plugins, the UI editor). What a scenario makes is removed at its end.",
   "main": "tests/step-definitions/nocobase-helpers.js",
   "files": [

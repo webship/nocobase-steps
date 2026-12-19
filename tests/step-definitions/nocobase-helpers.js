@@ -305,6 +305,7 @@ async function signInAs(world, handle) {
     await putSession(world, kept);
     if (await check()) {
       world.amSignedIn = handle;
+      await redraw(world);
       return;
     }
     sessions.delete(handle);
@@ -317,6 +318,18 @@ async function signInAs(world, handle) {
   }
   sessions.set(handle, await storedSession(page));
   world.amSignedIn = handle;
+}
+
+/**
+ * The page draws the account it loaded with: after the session changed under an open page of the site, open it again,
+ * so what it shows is the new account's (its menu, its settings, its buttons).
+ */
+async function redraw(world) {
+  const page = world.page;
+  if (/\/admin/.test(page.url())) {
+    await go(page, page.url());
+    await layoutReady(page);
+  }
 }
 
 /** Wait until the signed-in layout has drawn (its top bar with the account's menu). */

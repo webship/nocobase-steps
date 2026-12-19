@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.1
+
+- A page open when another account logs in is opened again, so it shows the new account's menu, settings and buttons.
+
 ## 2.0.0
 
 - The first release: steps for signing in and out, the sign-up form's and the password change's refusals, switching
